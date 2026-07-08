@@ -69,6 +69,17 @@ pyinstaller --name md-editor --windowed src/md_editor/app.py
 
 I would validate the PyInstaller build on both macOS and Windows before shipping. If I could not verify Windows locally, I would add a Windows CI job or use a Windows VM to confirm startup, folder selection, preview, edit, and save.
 
+## Release Builds
+
+GitHub Actions builds macOS and Windows release artifacts when a version tag is pushed:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The workflow runs tests, builds with PyInstaller on each native runner, and uploads `md-editor-macos.zip` and `md-editor-windows.zip` to the matching GitHub Release.
+
 ## Docker
 
 The Dockerfile builds the app, runs the test suite during image build, and starts the native GUI inside a virtual Linux desktop. The UI is exposed through noVNC so reviewers can verify the app with Docker and a browser, without installing Python or PySide6 locally.
