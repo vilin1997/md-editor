@@ -63,7 +63,65 @@ Updates should be chunk-oriented rather than blindly rebuilding an entire file e
 
 Stub in the current app: the disabled `Intelligence > Ask Questions...` menu item.
 
-## Part 3: Customer Profiling Over Documents 
+## Part 3: Customer Profiling Over Documents
+
+The profiling feature should be designed as an evidence-backed tagging system, not as an unrestricted summary of who the user is. It would reuse the Part 2 retrieval index to infer useful profile labels from the user's Markdown documents while keeping the results explainable and editable.
+
+### Profile Labels
+
+The first step is to define the label taxonomy the app cares about. Example label categories:
+
+- industry
+- product
+- skill
+- topic
+- project
+- area of expertise
+
+The app can start with a controlled taxonomy and allow the model to suggest new labels only when there is strong evidence. This prevents the profile from becoming noisy or overly broad.
+
+### Evidence-Based Tagging
+
+For each candidate label, the app can use the Part 2 retrieval system to search for supporting chunks. A label should only be shown when it has enough evidence from the user's documents. Each profile label should store:
+
+- label name
+- label category
+- confidence score
+- evidence chunks
+- source file paths
+- line ranges
+- first seen and last seen timestamps
+
+This makes the profile auditable. A user should be able to expand a label and see why the app inferred it.
+
+### Updates and Recency
+
+Profile labels should update periodically or when the index changes. Older evidence should decay over time so the profile reflects current work and interests. A simple default rule is to treat evidence older than three months as stale unless the label is confirmed by the user or still appears in recent documents.
+
+Labels can have states such as:
+
+- current
+- stale
+- confirmed
+- rejected
+
+This avoids deleting potentially useful historical signals while still preventing old data from dominating the current profile.
+
+### Manual Maintenance
+
+Because profiling can be sensitive or wrong, user control is required. The UI should allow users to:
+
+- edit a label
+- delete a label
+- reject an incorrect label
+- confirm a label
+- merge duplicate labels
+
+Confirmed labels should be weighted more strongly. Rejected labels should not be repeatedly suggested unless new and materially different evidence appears.
+
+### Privacy
+
+Profile data should be stored locally by default. If a remote LLM is used for label extraction or normalization, the app should clearly indicate that document excerpts may be sent to the configured provider. Every inferred label should remain tied to concrete document evidence rather than becoming an opaque identity claim.
 
 
 Stub in the current app: the disabled `Intelligence > Profile Documents...` menu item.
